@@ -13,6 +13,10 @@ const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cksignin-'))
 process.env.HOME = root
 process.env.TASKDESK_KIT_HOME = path.join(root, 'kit')
 const dir = process.env.TASKDESK_KIT_HOME
+const fakeBin = path.join(root, 'bin')
+fs.mkdirSync(fakeBin, { recursive: true })
+fs.writeFileSync(path.join(fakeBin, 'claude'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
+process.env.PATH = `${fakeBin}:${process.env.PATH}`
 fs.mkdirSync(path.join(dir, 'google'), { recursive: true })
 const { googleAccount, loadSignins, recordSignin, setMaxAge, signinState, tokenFile } = await import('../lib/signin.mjs')
 
