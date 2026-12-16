@@ -175,3 +175,110 @@ test('a sealed connector (no token file here) signs in again with login --fresh:
   assert.equal(exported.bundle.mint.kind, 'oauth')
   assert.equal(exported.bundle.mint.account, 'sealed@example.com')
 })
+
+function fakeMs365() {
+  const fake = path.join(root, 'fake-ms365.mjs')
+  fs.writeFileSync(fake, `import fs from 'node:fs'
+import readline from 'node:readline'
+const cachePath = process.env.MS365_MCP_TOKEN_CACHE_PATH
+const selPath = process.env.MS365_MCP_SELECTED_ACCOUNT_PATH
+if (process.argv.includes('--login')) {
+  if (process.env.LOGIN_FAIL) process.exit(1)
+  const who = process.env.RETURNED_MS_EMAIL || process.env.MS365_MCP_EXPECTED_USERNAME || 'ms@example.com'
+  const cache = {
+    Account: { ['uid1-env-realm']: { home_account_id: 'uid1', username: who } },
+    RefreshToken: { ['uid1-rt']: { home_account_id: 'uid1', client_id: process.env.MS365_MCP_CLIENT_ID || 'pkg-cid', secret: 'rt-new' } },
+    AccessToken: { ['uid1-at']: { home_account_id: 'uid1', target: 'Mail.Read User.Read' } },
+  }
+  fs.writeFileSync(cachePath, JSON.stringify(cache))
+  if (selPath) fs.writeFileSync(selPath, JSON.stringify({ homeAccountId: 'uid1', username: who }))
+  console.log('To sign in, use a web browser to open the page https://microsoft.com/devicelogin and enter the code ABCD1234 to authenticate.')
+  process.exit(0)
+}
+const out = (o) => process.stdout.write(JSON.stringify(o) + '\\n')
+readline.createInterface({ input: process.stdin }).on('line', (l) => {
+  const m = JSON.parse(l)
+  if (m.method === 'initialize') return out({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'fake-ms', version: '1' } } })
+  if (m.method !== 'tools/call') return
+  if (m.params?.arguments && 'user_google_email' in m.params.arguments) return out({ jsonrpc: '2.0', id: m.id, result: { isError: true, content: [{ type: 'text', text: 'unexpected user_google_email argument' }] } })
+  if (process.env.FAIL_PROBE) return out({ jsonrpc: '2.0', id: m.id, result: { isError: true, content: [{ type: 'text', text: 'Mail denied' }] } })
+  if (!fs.existsSync(cachePath)) return out({ jsonrpc: '2.0', id: m.id, result: { isError: true, content: [{ type: 'text', text: 'No token cache' }] } })
+  out({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: 'folders:\\n- Inbox' }] } })
+})
+`)
+  return fake
+}
+
+test('ms365: addConnector isolates paths per connector; login stages, verifies account and probe, and migrates shared legacy caches', async () => {
+  const bin = fileURLToPath(new URL('../bin/taskdesk', import.meta.url))
+  const { addConnector, loadConnectors, renameConnector, removeConnector } = await import('../lib/connectors.mjs')
+  const { ms365TokenFile } = await import('../lib/signin.mjs')
+  const fake = fakeMs365()
+
+  // New ms365 connectors always get isolated per-connector paths.
+  fs.writeFileSync(path.join(dir, 'connectors.json'), JSON.stringify({ connectors: {} }))
+  await addConnector('ms365', { account: 'work', email: 'work@outlook.example', noPrompt: true, quiet: true })
+  await addConnector('ms365', { account: 'home', email: 'home@outlook.example', noPrompt: true, quiet: true })
+  const added = loadConnectors()
+  assert.equal(added['ms365-work'].env.MS365_MCP_TOKEN_CACHE_PATH, '${TASKDESK_KIT_HOME}/ms365/ms365-work/token-cache.json')
+  assert.equal(added['ms365-home'].env.MS365_MCP_TOKEN_CACHE_PATH, '${TASKDESK_KIT_HOME}/ms365/ms365-home/token-cache.json')
+  // Rename moves the isolated folder so reusing the old name never collides.
+  fs.mkdirSync(path.join(dir, 'ms365', 'ms365-work'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'ms365', 'ms365-work', 'token-cache.json'), '{"old":1}')
+  renameConnector('ms365-work', 'ms365-biz')
+  assert.equal(loadConnectors()['ms365-biz'].env.MS365_MCP_TOKEN_CACHE_PATH, '${TASKDESK_KIT_HOME}/ms365/ms365-biz/token-cache.json')
+  assert.equal(fs.existsSync(path.join(dir, 'ms365', 'ms365-biz', 'token-cache.json')), true)
+  assert.equal(fs.existsSync(path.join(dir, 'ms365', 'ms365-work')), false)
+  removeConnector('ms365-biz')
+  assert.equal(fs.existsSync(path.join(dir, 'ms365', 'ms365-biz')), false)
+
+  // Staged login with account mismatch, probe failure, and legacy shared-cache migration.
+  const sharedCache = path.join(dir, 'ms365', 'token-cache.json')
+  const sharedSel = path.join(dir, 'ms365', 'selected-account.json')
+  const mkMs = (email, cache = '${TASKDESK_KIT_HOME}/ms365/token-cache.json', sel = '${TASKDESK_KIT_HOME}/ms365/selected-account.json') => ({
+    recipe: 'ms365', type: 'stdio', command: process.execPath, args: [fake], email,
+    env: { MS365_MCP_TENANT_ID: 'consumers', MS365_MCP_EXPECTED_USERNAME: email, MS365_MCP_TOKEN_CACHE_PATH: cache, MS365_MCP_SELECTED_ACCOUNT_PATH: sel },
+  })
+  const siblingCache = JSON.stringify({ Account: { s: { home_account_id: 'sib', username: 'sib@outlook.example' } }, RefreshToken: { r: { home_account_id: 'sib', client_id: 'cid', secret: 'sib-rt' } } })
+  fs.mkdirSync(path.dirname(sharedCache), { recursive: true })
+  fs.writeFileSync(sharedCache, siblingCache)
+  fs.writeFileSync(sharedSel, JSON.stringify({ homeAccountId: 'sib', username: 'sib@outlook.example' }))
+  const cfg = { connectors: { 'ms-req': mkMs('req@outlook.example'), 'ms-sib': mkMs('sib@outlook.example') } }
+  fs.writeFileSync(path.join(dir, 'connectors.json'), JSON.stringify(cfg))
+  const run = extra => spawnSync(process.execPath, [bin, 'login', 'ms-req'], {
+    env: { ...process.env, HOME: root, TASKDESK_KIT_HOME: dir, TASKDESK_KIT_SECRETS: 'file', TASKDESK_RUN_EXEC: '0', ...extra },
+    encoding: 'utf8', timeout: 15_000,
+  })
+  // Before login: gateway status sees ms-req signed out and ms-sib signed in.
+  const beforeStatus = JSON.parse(execFileSync(process.execPath, [bin, 'gateway', 'status', '--json'], { env: { ...process.env, HOME: root, TASKDESK_KIT_HOME: dir }, encoding: 'utf8' }))
+  assert.equal(beforeStatus.connectors.find(r => r.name === 'ms-req').codeLogin, true)
+  assert.equal(beforeStatus.connectors.find(r => r.name === 'ms-req').signedIn, false)
+  assert.equal(beforeStatus.connectors.find(r => r.name === 'ms-sib').signedIn, true)
+
+  // Wrong account returned by Microsoft: rejected, sibling cache and connectors.json untouched, stage cleaned.
+  const wrong = run({ RETURNED_MS_EMAIL: 'sib@outlook.example' })
+  assert.equal(wrong.status, 1, wrong.stderr)
+  assert.match(wrong.stderr, /Microsoft returned sib@outlook\.example instead of req@outlook\.example\. Check the access settings on the existing connector/)
+  assert.equal(fs.readFileSync(sharedCache, 'utf8'), siblingCache)
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'ms365')).filter(f => f.startsWith('.login-')), [])
+
+  // Probe failure: rejected, sibling cache untouched.
+  const denied = run({ FAIL_PROBE: '1' })
+  assert.equal(denied.status, 1, denied.stderr)
+  assert.match(denied.stderr, /Mail denied/)
+  assert.equal(fs.readFileSync(sharedCache, 'utf8'), siblingCache)
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'ms365')).filter(f => f.startsWith('.login-')), [])
+
+  // Matching account + passing probe: migrates ms-req into its own folder, leaves ms-sib's shared cache intact.
+  const ok = run({})
+  assert.equal(ok.status, 0, ok.stderr)
+  assert.match(ok.stdout, /ms-req works as req@outlook\.example/)
+  assert.equal(fs.readFileSync(sharedCache, 'utf8'), siblingCache, 'sibling cache stays untouched')
+  const updated = loadConnectors()
+  assert.equal(updated['ms-req'].env.MS365_MCP_TOKEN_CACHE_PATH, '${TASKDESK_KIT_HOME}/ms365/ms-req/token-cache.json')
+  assert.ok(fs.existsSync(ms365TokenFile(updated['ms-req'])))
+  assert.ok(loadSignins()['ms-req']?.signedInAt)
+  const afterStatus = JSON.parse(execFileSync(process.execPath, [bin, 'gateway', 'status', '--json'], { env: { ...process.env, HOME: root, TASKDESK_KIT_HOME: dir }, encoding: 'utf8' }))
+  assert.equal(afterStatus.connectors.find(r => r.name === 'ms-req').signedIn, true)
+  assert.equal(afterStatus.connectors.find(r => r.name === 'ms-sib').signedIn, true)
+})

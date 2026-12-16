@@ -103,7 +103,14 @@ async function evaluate<T>(cdp: CdpCaller, sessionId: string, expression: string
 }
 
 /** Opens the address in a background tab and clicks through until Google sends it to the kit's localhost page. */
-export async function drive(conn: { cdp: CdpCaller; close: () => void } | null, url: string, email: string, signal: AbortSignal, log = (_: string) => {}): Promise<DriveResult> {
+export async function drive(
+  conn: { cdp: CdpCaller; close: () => void } | null,
+  url: string,
+  email: string,
+  signal: AbortSignal,
+  log = (_: string) => {},
+  timing = { pollMs: 800, afterClickMs: 1500 },
+): Promise<DriveResult> {
   if (!conn) return 'nobrowser';
   const { cdp } = conn;
   let targetId = '';
@@ -117,7 +124,7 @@ export async function drive(conn: { cdp: CdpCaller; close: () => void } | null, 
     let same = 0;
     while (Date.now() < until) {
       if (signal.aborted) return 'stopped';
-      await sleep(800);
+      await sleep(timing.pollMs);
       let snap: Snapshot | null = null;
       try {
         snap = await evaluate<Snapshot>(cdp, sessionId, SNAPSHOT_JS);
@@ -137,13 +144,20 @@ export async function drive(conn: { cdp: CdpCaller; close: () => void } | null, 
       last = key;
       if (same >= 6) return 'stuck';
       log(`${a.what}${same ? ` (again, ${same})` : ''}`);
-      // A real click first (Google ignores some scripted ones); the same step again: the element's own click().
-      const at = same >= 2 ? null : await evaluate<{ x: number; y: number }>(cdp, sessionId, centerJs(a.i)).catch(() => null);
-      if (at) {
-        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'])
-          await cdp.call('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }, sessionId);
-      } else await evaluate(cdp, sessionId, jsClick(a.i)).catch(() => null);
-      await sleep(1500);
+      // Background tabs stall on DevTools mouse input (Chromium waits for a frame that never comes), so try the
+      // element's own click() with userGesture first. Only if the same step stays on screen, activate the tab and
+      // send a mouse click.
+      if (same % 2 === 0) {
+        await evaluate(cdp, sessionId, jsClick(a.i)).catch(() => null);
+      } else {
+        await cdp.call('Target.activateTarget', { targetId }, undefined, 5_000).catch(() => {});
+        const at = await evaluate<{ x: number; y: number }>(cdp, sessionId, centerJs(a.i)).catch(() => null);
+        if (at) {
+          for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'])
+            await cdp.call('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }, sessionId, 5_000).catch(() => {});
+        } else await evaluate(cdp, sessionId, jsClick(a.i)).catch(() => null);
+      }
+      await sleep(timing.afterClickMs);
     }
     return 'timeout';
   } finally {

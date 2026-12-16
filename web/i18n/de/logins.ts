@@ -149,6 +149,7 @@ export const DE_LOGINS: Record<string, string> = {
   'Agents use these logins without asking you. The key is on this server.': 'Agenten nutzen diese Logins, ohne dich zu fragen. Der Schlüssel liegt auf diesem Server.',
   'Asks you': 'Fragt dich',
   'A one-time code from the server, typed at Microsoft; it keeps its name and stays at “Asks you”': 'Ein Einmal-Code vom Server, den du bei Microsoft eingibst; der Connector behält seinen Namen und bleibt auf „Fragt dich“',
+  'A one-time code from the server, typed at Microsoft': 'Ein Einmal-Code vom Server, den du bei Microsoft eingibst',
   'Enter this code at Microsoft:': 'Gib diesen Code bei Microsoft ein:',
   'Open Microsoft': 'Microsoft öffnen',
   'Waiting for Microsoft…': 'Warte auf Microsoft…',
