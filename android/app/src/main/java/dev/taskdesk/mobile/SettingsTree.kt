@@ -384,8 +384,9 @@ object SettingsTree {
         const val TELEGRAM = "Telegram"
         const val SLACK = "Slack"
         const val DISCORD = "Discord"
+        const val LARK = "Lark"
         const val EMAIL = "Email"
-        val groups = listOf(Group("", listOf(ASSISTANT, WHATSAPP, TELEGRAM, SLACK, DISCORD, EMAIL)))
+        val groups = listOf(Group("", listOf(ASSISTANT, WHATSAPP, TELEGRAM, SLACK, DISCORD, LARK, EMAIL)))
     }
 
     /** Settings › Passwords and keys › Keys (SecretsPage). */

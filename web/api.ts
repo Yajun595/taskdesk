@@ -1699,7 +1699,7 @@ export type SensitiveSites = { sites: string[]; canEditSites: boolean };
 export type WhatsAppStatus = { available: boolean; state: 'off' | 'linking' | 'connecting' | 'connected'; number: string | null; allow: string[]; taskId: string | null; notes: string; line?: string | null; qr?: string; qrText?: string; qrFile?: string; code?: string; error?: string };
 /** GET /api/whatsapp: the cheap state (sidebar, setup checklist); the own number masked. */
 /** The messengers of the assistant chat (server/channels.ts). */
-export type ChannelId = 'whatsapp' | 'telegram' | 'slack' | 'discord' | 'email' | 'imessage';
+export type ChannelId = 'whatsapp' | 'telegram' | 'slack' | 'discord' | 'lark' | 'email' | 'imessage';
 export type ChatSummary = { taskId: string | null; via: ChannelId | null; channels: { id: ChannelId; label: string; linked: boolean; live: boolean }[] };
 /** A messenger's state: `bot` is the account Taskdesk writes as (the bot's username, the mailbox); `code`/`link` only right after a link request. */
 export type ChannelStatus = { available: boolean; state: 'off' | 'connecting' | 'connected' | 'error'; bot: string | null; /** Slack: the workspace. */ team?: string | null; /** Slack: the link that creates the app from Taskdesk's manifest. */ manifest?: string; /** Discord: the page that adds the bot to a server. */ invite?: string; allow: string[]; /** How each allowed account calls itself, when known. */ names?: Record<string, string>; linked: boolean; error?: string; code?: string; link?: string; until?: number };

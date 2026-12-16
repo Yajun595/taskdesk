@@ -50,6 +50,7 @@ export type SettingsId =
   | "telegram"
   | "slack"
   | "discord"
+  | "lark"
   | "email"
   | "chats"
   | "browser"
@@ -102,6 +103,7 @@ const ICON: Record<SettingsId, keyof typeof I> = {
   telegram: "message",
   slack: "message",
   discord: "message",
+  lark: "message",
   email: "mailUnread",
   logins: "plug",
   connectors: "plug",

@@ -207,7 +207,7 @@ fun SettingsScreen(
             "memory" -> actions.call?.let { MemoryPage(it, offline, close) } ?: close()
             "chats" -> actions.call?.let { ChatAppsPage(it, chatApps?.apps.orEmpty(), offline, onChanged = { chatAppsSeq++ }, onOpen = { id -> SettingsNav.page = "chats/$id" }, onBack = close) } ?: close()
             "chats/whatsapp" -> actions.call?.let { WhatsAppPage(it, me, offline, onChanged = { chatAppsSeq++ }) { SettingsNav.page = "chats" } } ?: close()
-            "chats/telegram", "chats/slack", "chats/discord", "chats/email" -> actions.call?.let { MessengerPage(it, page.removePrefix("chats/"), offline, actions.openUrl, onChanged = { chatAppsSeq++ }) { SettingsNav.page = "chats" } } ?: close()
+            "chats/telegram", "chats/slack", "chats/discord", "chats/lark", "chats/email" -> actions.call?.let { MessengerPage(it, page.removePrefix("chats/"), offline, actions.openUrl, onChanged = { chatAppsSeq++ }) { SettingsNav.page = "chats" } } ?: close()
             "secrets" -> actions.call?.let { SecretsPage(it, offline, close) } ?: close()
             "webhooks" -> actions.call?.let { WebhooksPage(it, offline, close) } ?: close()
             "connector-github" -> actions.call?.let { GithubPage(it, offline, actions.openUrl, close) } ?: close()

@@ -1,6 +1,6 @@
 // The person's chat with their Taskdesk agent from the messengers they already use: WhatsApp, Telegram, Slack,
-// Discord, email and iMessage. This file is the shared core; each messenger is one adapter (whatsapp.ts,
-// telegram.ts, slack.ts, discord.ts, email.ts, imessage.ts) that only connects, receives and sends.
+// Discord, Lark, email and iMessage. This file is the shared core; each messenger is one adapter (whatsapp.ts,
+// telegram.ts, slack.ts, discord.ts, lark.ts, email.ts, imessage.ts) that only connects, receives and sends.
 //
 // One task per person is the chat (`Task.channel === 'whatsapp'`; the value is historic: it marks the assistant
 // chat whatever messenger is linked, and the apps read it so). Every linked messenger talks to the same chat task: a
@@ -36,8 +36,8 @@ import { setAside } from './setaside.ts';
 import { getSettings, type Language } from './settings.ts';
 import { serverTextIn } from '../web/i18n/server.ts';
 
-export type ChannelId = 'whatsapp' | 'telegram' | 'slack' | 'discord' | 'email' | 'imessage';
-export const CHANNEL_IDS: ChannelId[] = ['whatsapp', 'telegram', 'slack', 'discord', 'email', 'imessage'];
+export type ChannelId = 'whatsapp' | 'telegram' | 'slack' | 'discord' | 'lark' | 'email' | 'imessage';
+export const CHANNEL_IDS: ChannelId[] = ['whatsapp', 'telegram', 'slack', 'discord', 'lark', 'email', 'imessage'];
 
 /** One message to the person: its text in parts of at most `maxLen` (cut on the markdown, then each part in the
  *  messenger's own format, Channel.format, so no part breaks a mark apart). */
@@ -162,6 +162,7 @@ export const MESSENGER_KEYS: Partial<Record<ChannelId, Record<string, string>>> 
   telegram: { token: 'MESSENGER_TELEGRAM_TOKEN' },
   discord: { token: 'MESSENGER_DISCORD_TOKEN' },
   slack: { bot: 'MESSENGER_SLACK_BOT_TOKEN', app: 'MESSENGER_SLACK_APP_TOKEN' },
+  lark: { appSecret: 'MESSENGER_LARK_APP_SECRET' },
   email: { password: 'MESSENGER_EMAIL_PASSWORD' },
 };
 

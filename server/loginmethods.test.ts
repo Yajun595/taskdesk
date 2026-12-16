@@ -103,7 +103,7 @@ test('agent keys: never a reserved name, kept in the agent\'s own namespace, map
   // An agent asking for another provider's or Taskdesk's key gets nothing.
   const greedy = acpAuthMethods({ authMethods: [{ id: 'e', name: 'Env', type: 'env_var', vars: ['ANTHROPIC_API_KEY', 'OPENROUTER_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'GITHUB_TOKEN', 'GH_TOKEN', 'LINEAR_API_KEY', 'APNS_KEY', 'AWS_SESSION_TOKEN', 'TASKDESK_SECRET_KEY', 'OPENAI_API_KEY', 'AGENT_KIRO_KIRO_API_KEY', 'OK_API_KEY'].map((name) => ({ name })) }] });
   assert.deepEqual(greedy[0]?.vars, ['OK_API_KEY']);
-  for (const n of ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'VAPID_PRIVATE_KEY', 'FCM_KEY', 'GITHUB_TOKEN']) assert.equal(agentEnvOk(n), false, n);
+  for (const n of ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'VAPID_PRIVATE_KEY', 'FCM_KEY', 'GITHUB_TOKEN', 'LARK_APP_TOKEN']) assert.equal(agentEnvOk(n), false, n);
   assert.equal(agentEnvOk('KIRO_API_KEY'), true);
   const kiro = { kind: 'acp', agent: 'kiro' };
   assert.equal(agentStoreKey(kiro, 'KIRO_API_KEY'), 'AGENT_KIRO_KIRO_API_KEY');

@@ -22,7 +22,7 @@ export type FeatureUse = Partial<Record<Feature, boolean>>;
 export const FEATURES: { id: Feature; label: string; about: string }[] = [
   { id: 'developer', label: 'Developer tools', about: 'Folders and branches on New chat, the terminal, code changes, places, the machine list and model details' }, // i18n-ignore (translated at render)
   { id: 'inbox', label: 'Inbox', about: 'Experimental beta (not ready to use): mail and chats other people send you, sorted and drafted by agents (G M)' }, // i18n-ignore (translated at render)
-  { id: 'assistant', label: 'Personal assistant', about: 'Talk to your agent from WhatsApp, Telegram, Slack, Discord or email' }, // i18n-ignore (translated at render)
+  { id: 'assistant', label: 'Personal assistant', about: 'Talk to your agent from WhatsApp, Telegram, Slack, Discord, Lark or email' }, // i18n-ignore (translated at render)
   { id: 'passwords', label: 'Passwords', about: "Taskdesk's own vaults: logins, cards and passkeys for agents and your phone" }, // i18n-ignore (translated at render)
   { id: 'computerUse', label: 'Computer use', about: 'Agents use apps on your computer in the background (Cua Driver); the computer asks for its permissions once' }, // i18n-ignore (translated at render)
 ];
@@ -35,7 +35,7 @@ export const computerUseOn = (set: FeatureSettings | undefined): boolean => set?
 export function featureOfSection(id: string): Feature | null {
   if (id === 'passwords') return 'passwords';
   if (id === 'inbox') return 'inbox';
-  if (['whatsapp', 'telegram', 'slack', 'discord', 'email'].includes(id)) return 'assistant';
+  if (['whatsapp', 'telegram', 'slack', 'discord', 'lark', 'email'].includes(id)) return 'assistant';
   return null;
 }
 

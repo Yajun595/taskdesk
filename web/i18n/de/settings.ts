@@ -80,7 +80,7 @@ export const DE_SETTINGS: Record<string, string> = {
   "Inbox is an experimental beta feature and is not ready to use. Turn it on in Settings › App › Advanced only if you want to test it.": "Der Posteingang ist eine experimentelle Beta-Funktion und nicht einsatzbereit. Schalte ihn unter Einstellungen › App › Erweitert nur ein, wenn du ihn testen möchtest.",
   "Open Settings": "Einstellungen öffnen",
   "Personal assistant": "Persönlicher Assistent",
-  "Talk to your agent from WhatsApp, Telegram, Slack, Discord or email": "Sprich mit deinem Agenten über WhatsApp, Telegram, Slack, Discord oder E-Mail",
+  "Talk to your agent from WhatsApp, Telegram, Slack, Discord, Lark or email": "Sprich mit deinem Agenten über WhatsApp, Telegram, Slack, Discord, Lark oder E-Mail",
   "Passwords": "Passwörter",
   "Taskdesk's own vaults: logins, cards and passkeys for agents and your phone": "Taskdesks eigene Tresore: Logins, Karten und Passkeys für Agenten und dein Handy",
   "Computer use": "Computersteuerung",

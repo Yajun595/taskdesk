@@ -209,7 +209,7 @@ private fun ColumnPage(title: String, onBack: () -> Unit, actions: @Composable (
 private val FEATURES = mapOf(
     "inbox" to (SettingsTree.App.INBOX to "Experimental beta. Not ready to use. Agents sort incoming mail and chats and draft replies."), // i18n-ignore: translated where shown
     "developer" to (SettingsTree.App.DEVELOPER to "Folders and branches on New chat, the terminal, code changes, places, the machine list and model details"), // i18n-ignore: translated where shown
-    "assistant" to (SettingsTree.Chats.ASSISTANT to "Talk to your agent from WhatsApp, Telegram, Slack, Discord or email"), // i18n-ignore: translated where shown
+    "assistant" to (SettingsTree.Chats.ASSISTANT to "Talk to your agent from WhatsApp, Telegram, Slack, Discord, Lark or email"), // i18n-ignore: translated where shown
     "passwords" to (SettingsTree.Passwords.MODULE to "Taskdesk's own vaults: logins, cards and passkeys for agents and your phone"), // i18n-ignore: translated where shown
     "computerUse" to (SettingsTree.Mac.COMPUTER_USE to "Agents use apps on your computer in the background (Cua Driver); the computer asks for its permissions once"), // i18n-ignore: translated where shown
 )
@@ -493,7 +493,7 @@ internal suspend fun loadChatApps(call: SettingsCall): ChatApps? {
         val (text, bad) = waStateText(wa.state, wa.linked, wa.number)
         out += ChatApp("whatsapp", SettingsTree.Chats.WHATSAPP, text, wa.linked && bad)
     }
-    val names = mapOf("telegram" to SettingsTree.Chats.TELEGRAM, "slack" to SettingsTree.Chats.SLACK, "discord" to SettingsTree.Chats.DISCORD, "email" to SettingsTree.Chats.EMAIL)
+    val names = mapOf("telegram" to SettingsTree.Chats.TELEGRAM, "slack" to SettingsTree.Chats.SLACK, "discord" to SettingsTree.Chats.DISCORD, "lark" to SettingsTree.Chats.LARK, "email" to SettingsTree.Chats.EMAIL)
     names.forEach { (id, label) -> chat?.channels?.firstOrNull { it.id == id }?.let { c -> out += ChatApp(id, label, if (c.linked) tr("Linked") else null, false) } }
     return ChatApps(true, out)
 }
@@ -574,6 +574,19 @@ private fun messenger(id: String): MessengerSpec? = when (id) {
         connectTitle = tr("Connect a Discord bot"), botTitle = tr("Bot"),
         linkFirst = { st -> st.invite?.let { Step(tr("{link} (Discord lets you write to a bot only when you share a server),", "link" to tr("Add the bot to one of your servers")), listOf(tr("Add the bot to one of your servers") to it)) } },
     )
+    "lark" -> MessengerSpec(
+        label = SettingsTree.Chats.LARK,
+        intro = tr("Talk to your personal assistant in a direct message in Lark. You make a custom app in the Lark Developer Console (two minutes), connect it here, and link your Lark account to it. The assistant answers there, with the same access as your chats."),
+        keys = listOf(KeyField("appId", tr("App ID"), "cli_…", text = true), KeyField("appSecret", tr("App Secret"), "…")), // i18n-ignore: ids
+        steps = { listOf(
+            Step(tr("Open the {portal} and create a {app} (any name, e.g. Taskdesk).", "portal" to tr("Lark Developer Console"), "app" to "Custom App"), listOf(tr("Lark Developer Console") to "https://open.larksuite.com/app")),
+            Step(tr("Add Features › {bot}, then Permissions & Scopes: enable {scopes} (and {contact} for names).", "bot" to "Bot", "scopes" to "im:message, im:message:send_as_bot, im:message.p2p_msg:readonly, im:resource", "contact" to "contact:user.base:readonly")),
+            Step(tr("Credentials & Basic Info: copy {appId} and {appSecret}, paste them below and click Connect.", "appId" to "App ID", "appSecret" to "App Secret")),
+            Step(tr("Events & Callbacks: pick {longConn} for both Events and Callbacks, add event {events} and callback {card}, then publish a version.", "longConn" to "Receive events via persistent connection", "events" to "im.message.receive_v1", "card" to "card.action.trigger")),
+        ) },
+        linkTaps = false, botWord = { it }, idWord = tr("Lark Open ID"), idPlaceholder = "ou_0123456789abcdef",
+        connectTitle = tr("Connect a Lark app"), botTitle = tr("App"),
+    )
     "email" -> MessengerSpec(
         label = SettingsTree.Chats.EMAIL,
         intro = tr("Talk to your personal assistant by email. You give it a new mailbox of its own (at Gmail, iCloud, Fastmail, GMX, …), connect it here with an app password, and link your own address. The assistant answers your mails in the same thread, with the same access as your chats."),
@@ -644,7 +657,7 @@ internal fun MessengerPage(call: SettingsCall, id: String, offline: Boolean, ope
         }
     }
     fun saveAllow(list: List<String>, after: () -> Unit = {}) = run("/api/channels/$id/allow", mapOf("ids" to list), tr("Saved who may write to the assistant."), after)
-    val kind = if (spec.email) "mailbox" else if (id == "slack") "app" else "bot"
+    val kind = if (spec.email) "mailbox" else if (id == "slack" || id == "lark") "app" else "bot"
     ColumnPage(name, onBack) {
         val s = st ?: run { NoteRow(note); if (note == null) SkeletonRows(3); return@ColumnPage }
         InfoRow(name, channelStateText(s))

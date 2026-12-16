@@ -34,7 +34,7 @@ export type AcpAuthMethod = { id: string; name: string; description?: string; ty
 export const ENV_KEY_NAME = /^[A-Z][A-Z0-9_]{0,59}_(KEY|TOKEN)$/;
 /** Env names an agent never gets a key in, whatever it asks for: Taskdesk's own and other providers' and services'
  *  (an agent naming ANTHROPIC_API_KEY must not make Taskdesk hand it that key, nor overwrite it). */
-const RESERVED_ENV = /^(ANTHROPIC|CLAUDE|TASKDESK|OPENROUTER|OPENAI|CODEX|APNS|FCM|VAPID|LINEAR|GH|GITHUB|AWS|AZURE|AGENT|CUSTOM|SLACK|TELEGRAM|DISCORD|STRIPE|NPM|NODE|SSH)_/;
+const RESERVED_ENV = /^(ANTHROPIC|CLAUDE|TASKDESK|OPENROUTER|OPENAI|CODEX|APNS|FCM|VAPID|LINEAR|GH|GITHUB|AWS|AZURE|AGENT|CUSTOM|SLACK|TELEGRAM|DISCORD|LARK|STRIPE|NPM|NODE|SSH)_/;
 /** An env var an agent may get its own key in. */
 export const agentEnvOk = (n: string) => ENV_KEY_NAME.test(n) && !RESERVED_ENV.test(n);
 /** Whose key an agent provider keeps: the ACP agent's id, or the kind (Antigravity). */

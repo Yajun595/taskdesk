@@ -101,6 +101,7 @@ import * as channelRoutes from './routes/channels.ts';
 import { startTelegram } from './telegram.ts';
 import { startSlack } from './slack.ts';
 import { startDiscord } from './discord.ts';
+import { startLark } from './lark.ts';
 import { startEmail } from './email.ts';
 import * as usageRoutes from './routes/usage.ts';
 import * as botRoutes from './routes/bots.ts';
@@ -832,6 +833,7 @@ server.listen(PORT, '127.0.0.1', () => {
     startTelegram();
     startSlack();
     startDiscord();
+    startLark();
     startEmail();
   }
   // Scheduled jobs without a title get one (a small-model call each, once).

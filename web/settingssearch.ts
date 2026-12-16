@@ -48,11 +48,12 @@ const SECTION_WORDS: Partial<Record<SettingsId, string>> = {
   "connector-github": "github git gh sign in sign out log out logout repositories repos app",
   mac: "computer mac laptop desktop pc pair run commands keep awake sleep computer use",
   phone: "iphone android mobile phone app pair qr",
-  chats: "personal assistant chats chat apps messenger apps messengers whatsapp telegram slack discord email channel",
+  chats: "personal assistant chats chat apps messenger apps messengers whatsapp telegram slack discord lark email channel",
   whatsapp: "whatsapp chat messages number assistant",
   telegram: "telegram bot chat messages messenger assistant botfather",
   slack: "slack app workspace direct message chat messenger assistant",
   discord: "discord bot server direct message chat messenger assistant",
+  lark: "lark feishu app direct message chat messenger assistant",
   email: "email mail mailbox imap smtp gmail icloud app password assistant",
   "browser-sites": "proxy exit vpn country careful residential ip cloudflare bot check route sites",
   "browser-signout": "sensitive sites wipe cookies sign out production dashboard",
@@ -329,6 +330,15 @@ export const SETTINGS_INDEX: SettingsEntry[] = [
   { section: "discord", label: "Who may write to the assistant", group: "Discord", words: "allowlist allow discord user id" }, // i18n-ignore
   { section: "discord", label: "Add an account by ID", group: "Advanced", words: "discord user id developer mode allow" }, // i18n-ignore
   { section: "discord", label: "Privacy", group: "Discord", words: "data privacy token log off", find: "Discord" }, // i18n-ignore
+  // Lark (Messenger.tsx)
+  { section: "lark", label: "Connect a Lark app", words: "lark feishu app developer console id secret connect persistent connection", find: "Connect a Lark app" }, // i18n-ignore
+  { section: "lark", label: "App ID", group: "Connect a Lark app", words: "lark app id cli credentials" }, // i18n-ignore
+  { section: "lark", label: "App Secret", group: "Connect a Lark app", words: "lark app secret credentials" }, // i18n-ignore
+  { section: "lark", label: "App", words: "lark app connected disconnect" }, // i18n-ignore
+  { section: "lark", label: "Link your account", words: "link code lark account direct message" }, // i18n-ignore
+  { section: "lark", label: "Who may write to the assistant", group: "Lark", words: "allowlist allow lark open id" }, // i18n-ignore
+  { section: "lark", label: "Add an account by ID", group: "Advanced", words: "lark open id allow" }, // i18n-ignore
+  { section: "lark", label: "Privacy", group: "Lark", words: "data privacy token log off", find: "Lark" }, // i18n-ignore
   { section: "email", label: "Connect a mailbox", words: "email mailbox imap smtp gmail icloud fastmail connect", find: "Connect a mailbox" }, // i18n-ignore
   { section: "email", label: "Mailbox address", group: "Connect a mailbox", words: "email address agent mailbox" }, // i18n-ignore
   { section: "email", label: "App password", group: "Connect a mailbox", words: "app password mail program security" }, // i18n-ignore
@@ -340,12 +350,13 @@ export const SETTINGS_INDEX: SettingsEntry[] = [
   { section: "email", label: "Add an address", group: "Advanced", words: "email address allow sender" }, // i18n-ignore
   { section: "email", label: "Privacy", group: "Email", words: "data privacy password log off", find: "Email" }, // i18n-ignore
   // Personal assistant
-  { section: "chats", label: "Messenger apps", words: "personal assistant chat apps messengers whatsapp telegram slack discord email" }, // i18n-ignore
-  { section: "chats", label: "Personal assistant", words: "whatsapp telegram slack discord email messenger chat" }, // i18n-ignore
+  { section: "chats", label: "Messenger apps", words: "personal assistant chat apps messengers whatsapp telegram slack discord lark email" }, // i18n-ignore
+  { section: "chats", label: "Personal assistant", words: "whatsapp telegram slack discord lark email messenger chat" }, // i18n-ignore
   { section: "chats", label: "WhatsApp", find: "WhatsApp" }, // i18n-ignore
   { section: "chats", label: "Telegram", find: "Telegram" }, // i18n-ignore
   { section: "chats", label: "Slack", find: "Slack" }, // i18n-ignore
   { section: "chats", label: "Discord", find: "Discord" }, // i18n-ignore
+  { section: "chats", label: "Lark", find: "Lark" }, // i18n-ignore
   { section: "chats", label: "Email", find: "Email" }, // i18n-ignore
   // WhatsApp
   { section: "whatsapp", label: "Step 1: Your own WhatsApp number", words: "own personal number my whatsapp", find: "Step 1: Your own WhatsApp number" }, // i18n-ignore

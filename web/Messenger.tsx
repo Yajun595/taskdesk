@@ -134,6 +134,45 @@ export const MESSENGERS: Partial<Record<ChannelId, Spec>> = {
     connectTitle: "Connect a Discord bot",
     botTitle: "Bot",
   },
+  lark: {
+    label: "Lark",
+    intro: "Talk to your personal assistant in a direct message in Lark. You make a custom app in the Lark Developer Console (two minutes), connect it here, and link your Lark account to it. The assistant answers there, with the same access as your chats.",
+    keys: [
+      { name: "appId", label: "App ID", placeholder: "cli_…", text: true }, // i18n-ignore: tr() at render
+      { name: "appSecret", label: "App Secret", placeholder: "…" }, // i18n-ignore: tr() at render
+    ],
+    linkTaps: false,
+    commands: () => tNodes("{new} starts a fresh chat, {stop} stops the agent, {help} lists them", { new: <b>/new</b>, stop: <b>/stop</b>, help: <b>/help</b> }),
+    keySteps: () => [
+      tNodes("Open the {portal} and create a {app} (any name, e.g. Taskdesk).", {
+        portal: (
+          <a href="https://open.larksuite.com/app" target="_blank" rel="noreferrer">
+            {t("Lark Developer Console")}
+          </a>
+        ),
+        app: <b>Custom App</b>, // i18n-ignore: Lark UI term
+      }),
+      tNodes("Add Features › {bot}, then Permissions & Scopes: enable {scopes} (and {contact} for names).", {
+        bot: <b>Bot</b>, // i18n-ignore: Lark UI term
+        scopes: <span className="mono">im:message, im:message:send_as_bot, im:message.p2p_msg:readonly, im:resource</span>,
+        contact: <span className="mono">contact:user.base:readonly</span>,
+      }),
+      tNodes("Credentials & Basic Info: copy {appId} and {appSecret}, paste them below and click Connect.", {
+        appId: <b>App ID</b>, // i18n-ignore: Lark UI term
+        appSecret: <b>App Secret</b>, // i18n-ignore: Lark UI term
+      }),
+      tNodes("Events & Callbacks: pick {longConn} for both Events and Callbacks, add event {events} and callback {card}, then publish a version.", {
+        longConn: <b>Receive events via persistent connection</b>, // i18n-ignore: Lark UI term
+        events: <span className="mono">im.message.receive_v1</span>,
+        card: <span className="mono">card.action.trigger</span>,
+      }),
+    ],
+    botWord: (b) => b,
+    idWord: "Lark Open ID",
+    idPlaceholder: "ou_0123456789abcdef",
+    connectTitle: "Connect a Lark app",
+    botTitle: "App",
+  },
   email: {
     label: "Email",
     intro: "Talk to your personal assistant by email. You give it a new mailbox of its own (at Gmail, iCloud, Fastmail, GMX, …), connect it here with an app password, and link your own address. The assistant answers your mails in the same thread, with the same access as your chats.",

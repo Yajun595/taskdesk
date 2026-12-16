@@ -10,6 +10,7 @@ These are the personal assistant's own channels: it has the bot, the number or t
 | Telegram | A bot of your own (BotFather), long polling, no public address needed | below |
 | Slack | A Slack app of your own in your workspace, Socket Mode, no public address needed | below |
 | Discord | A Discord bot of your own, the Gateway WebSocket, no public address needed | below |
+| Lark | A custom app of your own in Lark (`open.larksuite.com`), WebSocket long connection, no public address needed | below |
 | Email | A mailbox of its own with an app password, IMAP and SMTP, no public address needed | below |
 
 ## Telegram
@@ -128,6 +129,45 @@ Messages go through Discord's servers to your bot and from there to Taskdesk. Th
 ### For admins
 
 - `TASKDESK_DISCORD=off` turns Discord off for the whole server.
+
+## Lark
+
+### What you need
+
+- A Lark workspace (`open.larksuite.com`) where you may create custom apps.
+- `ffmpeg` on the machine that runs Taskdesk, for audio clips.
+
+### Set it up
+
+1. Open the [Lark Developer Console](https://open.larksuite.com/app) and create a **Custom App** (any name, e.g. Taskdesk).
+2. Add Features › **Bot**, then Permissions & Scopes: enable `im:message`, `im:message:send_as_bot`, `im:message.p2p_msg:readonly`, `im:resource`, and (optional, for display names in Settings) `contact:user.base:readonly`.
+3. Under Credentials & Basic Info, copy **App ID** (`cli_…`) and **App Secret**, paste them into Taskdesk under Settings › Messenger apps › Lark (⌘K › "Add Lark"), and click **Connect**.
+4. Under Events & Callbacks, choose **Receive events via persistent connection** for both **Events** and **Callbacks**, add event `im.message.receive_v1` and callback `card.action.trigger`, then publish a version of the app.
+5. Click **Link my Lark**, open the bot in a direct message in Lark, and send the code `TD-…`. The page turns to **Linked** by itself. The code works for 30 minutes, once.
+
+Now write to the bot in a direct message in Lark.
+
+### What works
+
+- Text with Markdown in interactive cards, long answers in several messages.
+- Questions and done reports come as Card JSON 2.0 interactive cards with buttons; tap a button (which removes old buttons inline), or answer with a number or in your own words.
+- Audio clips are written down; photos and files reach the agent as files, and the agent can send pictures and files back.
+- Reply to a message to quote it; the agent sees the quote.
+- The agent reacts to your message with an emoji.
+- Commands: `/new` starts a fresh chat, `/stop` stops the agent, `/help` lists them (also as plain `new`, `stop`, `help`).
+- What you type in the Taskdesk app in the assistant's chat also shows in Lark ("💻 In Taskdesk: …").
+
+### Who may write
+
+Only Lark users you linked with a code (or added by their Open ID `ou_…` under **Who may write to the assistant**) reach your agent, and only in direct messages (`p2p`). Group chats, other users and bots are ignored without an answer. Linking, the allowlist and Disconnect are the person's own: an agent cannot change them (`403`).
+
+### Privacy
+
+Messages go through Lark's servers to your app and from there to Taskdesk; your organization's retention rules apply. The App Secret stays in Taskdesk's vaults (`MESSENGER_LARK_APP_SECRET`, readable only by the service), and `<data>/channels/lark/<person>/` keeps only the App ID and allowlist. **Disconnect** forgets the credentials and the allowlist.
+
+### For admins
+
+- `TASKDESK_LARK=off` turns Lark off for the whole server.
 
 ## Email
 

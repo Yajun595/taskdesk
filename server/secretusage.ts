@@ -10,7 +10,7 @@ import { MESSENGER_KEYS } from './channels.ts';
 import { lastLogins, refreshLogins } from './logins.ts';
 
 export type UsedBy = { kind: 'connector' | 'provider' | 'voice' | 'messenger' | 'agent'; label: string; to: string; id?: string };
-const MESSENGER_LABELS: Record<string, string> = { telegram: 'Telegram', discord: 'Discord', slack: 'Slack', email: 'Email' };
+const MESSENGER_LABELS: Record<string, string> = { telegram: 'Telegram', discord: 'Discord', slack: 'Slack', lark: 'Lark', email: 'Email' };
 
 /** Which connector uses which key (`service/name`): the person's from the last Connectors read on a shared server,
  *  else the kit's own list on this computer. */

@@ -36,7 +36,7 @@ test('Settings › Passwords and keys is always listed, so Keys and the first va
 test('a section or page of a module names that module, so opening it turns the module on', () => {
   assert.equal(featureOfSection('passwords'), 'passwords');
   assert.equal(featureOfSection('inbox'), 'inbox');
-  for (const m of ['whatsapp', 'telegram', 'slack', 'discord', 'email']) assert.equal(featureOfSection(m), 'assistant');
+  for (const m of ['whatsapp', 'telegram', 'slack', 'discord', 'lark', 'email']) assert.equal(featureOfSection(m), 'assistant');
   assert.equal(featureOfSection('general'), null);
   assert.equal(featureOfSection('logins'), null);
 });

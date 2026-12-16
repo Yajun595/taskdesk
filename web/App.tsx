@@ -386,7 +386,7 @@ const store = {
 };
 
 /** Settings › Messenger apps: each messenger's own mark on a small white tile (web/public/channels, as the Inbox), Email a mail icon. */
-function ChatLogo({ id }: { id: "whatsapp" | "telegram" | "slack" | "discord" | "email" }) {
+function ChatLogo({ id }: { id: "whatsapp" | "telegram" | "slack" | "discord" | "lark" | "email" }) {
   return (
     <span className="ib-ch logo chat-logo" aria-hidden>
       {id === "email" ? I.mailUnread() : <img src={`/channels/${id}.svg`} alt="" draggable={false} />}
@@ -911,13 +911,14 @@ export function App() {
   const tg = chat?.channels.find((c) => c.id === "telegram");
   const sl = chat?.channels.find((c) => c.id === "slack");
   const dc = chat?.channels.find((c) => c.id === "discord");
+  const lk = chat?.channels.find((c) => c.id === "lark");
   const em = chat?.channels.find((c) => c.id === "email");
   // The assistant's settings: the messenger it is linked on (WhatsApp first, as before), else the first one here.
-  const assistantSection = (): "whatsapp" | "telegram" | "slack" | "discord" | "email" => {
+  const assistantSection = (): "whatsapp" | "telegram" | "slack" | "discord" | "lark" | "email" => {
     if (waOn && wa?.linked) return "whatsapp";
-    const linked = [tg, sl, dc, em].find((c) => c?.linked);
-    if (linked) return linked.id as "telegram" | "slack" | "discord" | "email";
-    return waOn ? "whatsapp" : ((tg ?? sl ?? dc ?? em)?.id as "telegram" | "slack" | "discord" | "email" | undefined) ?? "whatsapp";
+    const linked = [tg, sl, dc, lk, em].find((c) => c?.linked);
+    if (linked) return linked.id as "telegram" | "slack" | "discord" | "lark" | "email";
+    return waOn ? "whatsapp" : ((tg ?? sl ?? dc ?? lk ?? em)?.id as "telegram" | "slack" | "discord" | "lark" | "email" | undefined) ?? "whatsapp";
   };
   // Side products as modules (features.ts, Settings › Optional features): off until in use, or as the person set them.
   const [featureSet, setFeatureSet] = useState<FeatureSettings>({});
@@ -934,7 +935,7 @@ export function App() {
   const featureUse = {
     developer: gitSeen,
     inbox: !!inbox && (inbox.threads.length > 0 || inbox.sources.length > 0),
-    assistant: !!wa?.linked || [tg, sl, dc, em].some((c) => c?.linked) || tasksAll.some((t) => t.channel === "whatsapp"),
+    assistant: !!wa?.linked || [tg, sl, dc, lk, em].some((c) => c?.linked) || tasksAll.some((t) => t.channel === "whatsapp"),
     passwords: pwCount > 0,
     computerUse: true, // on until the person says no (computerUseOn)
   };
@@ -6052,6 +6053,15 @@ export function App() {
         run: () => setSettings("discord"),
       },
       {
+        id: "lark",
+        label: lk?.linked ? tr("Lark…") : tr("Add Lark…"),
+        group: "Taskdesk",
+        keys: undefined,
+        hint: lk?.linked ? tr("Your agent's Lark app") : tr("Talk to your agent from Lark"),
+        when: !!lk,
+        run: () => setSettings("lark"),
+      },
+      {
         id: "email",
         label: em?.linked ? tr("Email…") : tr("Add Email…"),
         group: "Taskdesk",
@@ -6997,6 +7007,7 @@ export function App() {
     ...(tg ? [{ id: "telegram" as const, label: "Telegram", state: tg.linked ? "Linked" : undefined }] : []),
     ...(sl ? [{ id: "slack" as const, label: "Slack", state: sl.linked ? "Linked" : undefined }] : []),
     ...(dc ? [{ id: "discord" as const, label: "Discord", state: dc.linked ? "Linked" : undefined }] : []),
+    ...(lk ? [{ id: "lark" as const, label: "Lark", state: lk.linked ? "Linked" : undefined }] : []),
     ...(em ? [{ id: "email" as const, label: "Email", state: em.linked ? "Linked" : undefined }] : []),
   ];
   const chatsLinked = chatApps.filter((c) => c.state === "Linked").length;
@@ -7608,6 +7619,8 @@ export function App() {
         return <MessengerPage id="slack" onChanged={loadChat} flash={flash} inboxOn={inboxOn} />;
       case "discord":
         return <MessengerPage id="discord" onChanged={loadChat} flash={flash} inboxOn={inboxOn} />;
+      case "lark":
+        return <MessengerPage id="lark" onChanged={loadChat} flash={flash} inboxOn={inboxOn} />;
       case "email":
         return <MessengerPage id="email" onChanged={loadChat} flash={flash} inboxOn={inboxOn} />;
       case "webhooks":
@@ -9333,7 +9346,7 @@ export function App() {
           onOpenSection={(id) => {
             // A section of a module that is off (Passwords, a messenger): opening it turns the module on.
             const f = featureOfSection(id);
-            const offered = id === "passwords" ? server : id === "whatsapp" ? waOn : id === "telegram" ? !!tg : id === "slack" ? !!sl : id === "discord" ? !!dc : id === "email" ? !!em : true;
+            const offered = id === "passwords" ? server : id === "whatsapp" ? waOn : id === "telegram" ? !!tg : id === "slack" ? !!sl : id === "discord" ? !!dc : id === "lark" ? !!lk : id === "email" ? !!em : true;
             if (f && f !== "inbox" && offered && !featOn(f)) {
               setFeature(f, true);
               setSettings(id as SettingsId);

@@ -26,6 +26,7 @@ const SECTIONS: { id: SettingsId; label: string }[] = [
   { id: "chats", label: "Messenger apps" },
   { id: "whatsapp", label: "WhatsApp" },
   { id: "telegram", label: "Telegram" },
+  { id: "lark", label: "Lark" },
   { id: "browser", label: "Agent browser" },
   { id: "people", label: "Team" },
 ];

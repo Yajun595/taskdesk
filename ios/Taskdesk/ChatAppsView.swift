@@ -96,7 +96,7 @@ struct ChatApp: Identifiable, Equatable {
         if let wa = f.whatsapp, wa.available {
             out.append(ChatApp(id: "whatsapp", label: "WhatsApp", state: WhatsAppWords.state(linked: wa.linked, state: wa.state, number: wa.number).text, warn: wa.linked && wa.state != "connected" && wa.state != "connecting"))
         }
-        for id in ["telegram", "slack", "discord", "email"] {
+        for id in ["telegram", "slack", "discord", "lark", "email"] {
             guard let c = f.chat?.channels.first(where: { $0.id == id }) else { continue }
             out.append(ChatApp(id: id, label: Messengers.spec(id).label, state: c.linked ? tr("Linked") : nil, warn: false))
         }
@@ -497,6 +497,22 @@ enum Messengers {
                 botWord: { "@" + $0 },
                 idWord: "Discord user ID", idPlaceholder: "123456789012345678", // i18n-ignore: tr() where shown
                 connectTitle: "Connect a Discord bot", botTitle: "Bot") // i18n-ignore: tr() where shown
+        case "lark":
+            return MessengerSpec(
+                label: "Lark",
+                intro: "Talk to your personal assistant in a direct message in Lark. You make a custom app in the Lark Developer Console (two minutes), connect it here, and link your Lark account to it. The assistant answers there, with the same access as your chats.", // i18n-ignore: tr() where shown
+                keys: [MessengerSpec.Key(name: "appId", label: "App ID", placeholder: "cli_…", text: true), MessengerSpec.Key(name: "appSecret", label: "App Secret", placeholder: "…")], // i18n-ignore: tr() where shown
+                keySteps: { _ in [
+                    tr("Open the {portal} and create a {app} (any name, e.g. Taskdesk).", ["portal": "[" + tr("Lark Developer Console") + "](https://open.larksuite.com/app)", "app": "**Custom App**"]),
+                    tr("Add Features › {bot}, then Permissions & Scopes: enable {scopes} (and {contact} for names).", ["bot": "**Bot**", "scopes": "`im:message`, `im:message:send_as_bot`, `im:message.p2p_msg:readonly`, `im:resource`", "contact": "`contact:user.base:readonly`"]),
+                    tr("Credentials & Basic Info: copy {appId} and {appSecret}, paste them below and click Connect.", ["appId": "**App ID**", "appSecret": "**App Secret**"]),
+                    tr("Events & Callbacks: pick {longConn} for both Events and Callbacks, add event {events} and callback {card}, then publish a version.", ["longConn": "**Receive events via persistent connection**", "events": "`im.message.receive_v1`", "card": "`card.action.trigger`"]),
+                ] },
+                linkTaps: false,
+                commands: tr("{new} starts a fresh chat, {stop} stops the agent, {help} lists them", ["new": "**/new**", "stop": "**/stop**", "help": "**/help**"]),
+                botWord: { $0 },
+                idWord: "Lark Open ID", idPlaceholder: "ou_0123456789abcdef", // i18n-ignore: tr() where shown
+                connectTitle: "Connect a Lark app", botTitle: "App") // i18n-ignore: tr() where shown
         case "email":
             return MessengerSpec(
                 label: "Email",
