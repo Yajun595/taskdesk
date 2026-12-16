@@ -29,6 +29,8 @@ data class PersonalPrefs(
     val doneWindow: String? = null,
     val fullContext: Boolean = false,
     val inboxUsed: Boolean = false,
+    /** Settings › AI providers › Automatic choice prefers: "economy", "balanced" (default) or "quality". */
+    val routeMode: String? = null,
 ) {
     /** The To-dos tab shows the simple checklist (also before the settings are read, and on an older server). */
     val inboxOn: Boolean get() = features?.get("inbox") ?: inboxUsed
@@ -66,6 +68,7 @@ data class PersonalPrefs(
                 inboxUsed = b("inboxUsed") ?: false,
                 todoStyle = (o["todoStyle"] as? JsonPrimitive)?.contentOrNull,
                 doneWindow = (o["doneWindow"] as? JsonPrimitive)?.contentOrNull,
+                routeMode = (o["routeMode"] as? JsonPrimitive)?.contentOrNull,
             )
         }
 

@@ -593,6 +593,12 @@ class MainActivity : ComponentActivity() {
                                         rename = { store.rename(id, it) },
                                         model = { prov, m -> store.setModel(id, prov, m) },
                                         traits = { t -> store.setTraits(id, t) },
+                                        routeMode = { m -> store.setRouteMode(id, m) },
+                                        pin = { on -> tasks.firstOrNull { it.id == id }?.let { store.setPin(it, on) } },
+                                        continueOn = { offer, done -> store.continueOn(id, offer, done) },
+                                        personRouteMode = personal.routeMode ?: "balanced",
+                                        loadLinear = store::linearIssues,
+                                        loadLimitOffers = store::limitOffers,
                                         loadModels = store::loadModels,
                                         reportBug = { store.askBugReport(id) },
                                         exportMarkdown = { store.exportMarkdown(id) },
@@ -817,6 +823,8 @@ class MainActivity : ComponentActivity() {
                                 banner,
                                 onOpen = { store.notificationTap.value = Store.NotificationTap(null, banner.id) },
                                 onLater = store::laterHeadsUp,
+                                peek = dev.taskdesk.mobile.ui.PeekActions(store::openAskOf) { text, askId -> store.quickAnswer(t, text, askId) },
+                                offline = offline,
                             )
                         }
                         if (pairing != null) dev.taskdesk.mobile.ui.RecordingPill(

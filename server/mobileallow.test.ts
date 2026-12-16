@@ -582,3 +582,14 @@ test('Inbox on a phone uses only the person’s actions and the keyed outbox', (
     }
   }
 });
+
+test('chat parity: Linear issues are read-only and task chat actions pass the phone allowlist', () => {
+  assert.equal(ok('GET', '/api/tasks/abc/linear'), true);
+  assert.equal(ok('POST', '/api/tasks/abc/linear'), false);
+  assert.equal(ok('GET', '/api/tasks/abc/linear/extra'), false);
+  assert.equal(ok('POST', '/api/tasks/abc/route-mode'), true);
+  assert.equal(ok('POST', '/api/tasks/abc/pin'), true);
+  assert.equal(ok('POST', '/api/tasks/abc/model'), true);
+  assert.equal(ok('POST', '/api/tasks/abc/reply'), true);
+  assert.equal(ok('GET', '/api/providers'), true);
+});
