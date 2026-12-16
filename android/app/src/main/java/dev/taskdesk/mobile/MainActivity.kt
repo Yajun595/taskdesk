@@ -823,7 +823,7 @@ class MainActivity : ComponentActivity() {
                                 banner,
                                 onOpen = { store.notificationTap.value = Store.NotificationTap(null, banner.id) },
                                 onLater = store::laterHeadsUp,
-                                peek = dev.taskdesk.mobile.ui.PeekActions(store::openAskOf) { text, askId -> store.quickAnswer(t, text, askId) },
+                                peek = dev.taskdesk.mobile.ui.PeekActions(store::openAskOf) { text, askId -> store.quickAnswer(banner, text, askId) },
                                 offline = offline,
                             )
                         }
