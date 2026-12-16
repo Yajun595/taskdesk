@@ -1,9 +1,32 @@
 {
+  "android/app/src/main/java/dev/taskdesk/mobile/ui/ActivityRow.kt": {
+    "icon-size": 1
+  },
+  "android/app/src/main/java/dev/taskdesk/mobile/ui/ChatHistory.kt": {
+    "icon-size": 1,
+    "part-raw": 2
+  },
+  "android/app/src/main/java/dev/taskdesk/mobile/ui/InboxScreen.kt": {
+    "part-raw": 2
+  },
   "android/app/src/main/java/dev/taskdesk/mobile/ui/IssuesScreen.kt": {
-    "color-raw": 3
+    "color-raw": 3,
+    "icon-size": 3
+  },
+  "android/app/src/main/java/dev/taskdesk/mobile/ui/LinkCardRow.kt": {
+    "icon-size": 1
+  },
+  "android/app/src/main/java/dev/taskdesk/mobile/ui/NoteRow.kt": {
+    "icon-size": 1
   },
   "android/app/src/main/java/dev/taskdesk/mobile/ui/TodosScreen.kt": {
     "color-raw": 1
+  },
+  "android/app/src/main/java/dev/taskdesk/mobile/ui/ToolSteps.kt": {
+    "icon-size": 2
+  },
+  "ios/Taskdesk/ActivityRow.swift": {
+    "icon-size": 1
   },
   "ios/Taskdesk/BotFace.swift": {
     "color-raw": 4
@@ -12,12 +35,18 @@
     "color-raw": 3,
     "loading-static": 1
   },
+  "ios/Taskdesk/TaskDetailView.swift": {
+    "icon-size": 1
+  },
   "ios/Taskdesk/TaskListView.swift": {
     "color-raw": 2,
     "loading-static": 1
   },
   "ios/Taskdesk/Todos.swift": {
     "color-raw": 1
+  },
+  "ios/Taskdesk/TurnFold.swift": {
+    "icon-size": 1
   },
   "ios/Taskdesk/UsageReport.swift": {
     "loading-static": 1
@@ -158,6 +187,9 @@
   "web/css/new-divider.css": {
     "selector-dup": 1
   },
+  "web/css/note-row.css": {
+    "icon-size": 2
+  },
   "web/css/panel-sections.css": {
     "selector-dup": 3,
     "selector-slow": 1
@@ -181,18 +213,23 @@
   "web/css/side-pane.css": {
     "font-size-raw": 3
   },
+  "web/css/sidebar-row.css": {
+    "icon-size": 4
+  },
   "web/css/sidebar-toggle.css": {
     "z-index-raw": 1
   },
   "web/css/slash-commands.css": {
     "z-index-raw": 1
   },
+  "web/css/tool-steps.css": {
+    "icon-size": 2
+  },
   "web/css/who-switch.css": {
     "radius-raw": 2
   },
   "web/css/widgets.css": {
-    "color-raw": 4,
-    "font-size-raw": 1,
+    "color-raw": 3,
     "radius-raw": 2,
     "z-index-raw": 3
   },
@@ -203,13 +240,14 @@
     "svg-inline": 2
   },
   "web/styles.css": {
-    "color-raw": 119,
+    "color-raw": 111,
     "css-unset": 6,
     "font-size-raw": 20,
-    "radius-raw": 106,
+    "icon-size": 2,
+    "radius-raw": 100,
     "selector-dup": 9,
     "selector-slow": 3,
-    "styles-rule": 2353,
+    "styles-rule": 2327,
     "z-index-raw": 26
   }
 }
