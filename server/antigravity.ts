@@ -17,6 +17,17 @@ export type AcpChild = EventEmitter & { stdin: Writable | null; stdout: Readable
 
 export type AcpPromptResult = { stopReason?: string; usage?: { totalTokens?: unknown } };
 
+/** Antigravity 1.5.0+ supports steering an active turn by sending another `session/prompt` on the same session. */
+export function agySupportsSteer(initRes: unknown): boolean {
+  const info = (initRes as { agentInfo?: { version?: unknown } } | null)?.agentInfo;
+  const v = typeof info?.version === 'string' ? info.version.trim() : '';
+  const m = /^(\d+)\.(\d+)(?:\.(\d+))?\b/.exec(v);
+  if (!m) return false;
+  const major = Number(m[1]);
+  const minor = Number(m[2]);
+  return major > 1 || (major === 1 && minor >= 5);
+}
+
 /** Where install-agy.sh puts the pinned CLI: root-owned, so agy's own updater cannot replace it. */
 export const AGY_SYSTEM = '/usr/local/bin/agy';
 

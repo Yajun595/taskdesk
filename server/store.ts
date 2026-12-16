@@ -20,7 +20,7 @@ import { EDIT_TOOLS, gitOf } from './gitplace.ts';
 import { addPrs, prsIn } from '../web/prs.ts';
 import { QUIET_TOOLS, toolItem, type ToolItem } from '../web/toolitem.ts';
 import type { StepSub } from '../web/stepsub.ts';
-import { noteDef, noteItem, type NoteItem } from '../web/noteitem.ts';
+import { noteDef, noteItem, pickNoteVars, type NoteItem } from '../web/noteitem.ts';
 import { stepNote, STEP_NOTE_FIELDS, type StepNote } from '../web/stepnote.ts';
 import { activityItem, ACTIVITY_FIELDS, type ActivityItem } from '../web/activityitem.ts';
 import type { Action, ItemStatus, Origin, Phase } from '../shared/contracts/chatitem.gen.ts';
@@ -182,6 +182,8 @@ export type Task = {
   route?: Route | null;
   /** The wait is for a Claude login that expired (pending 'limit'): sign in again, not a usage limit. */
   limitLogin?: boolean | null;
+  /** Whether the active turn reads queued messages at the next step (true) or waits for the turn to end (false). */
+  liveMessages?: boolean;
   /** The wait is for a model: no Claude login (or other provider) was ever connected (pending 'limit', loginfail.ts). */
   limitNoModel?: boolean | null;
   /** The wait is for another provider's sign-in (Codex, Antigravity, an ACP agent): signed out, not out of quota. */
@@ -1018,7 +1020,17 @@ export function addEvent(taskId: string, input: EventInput): ChatEvent {
       const tone = rec.tone ?? (isErr ? 'danger' : def?.tone ?? 'info');
       const rawIcon = rec.icon ?? def?.icon ?? (isErr ? 'danger' : input.kind === 'user' ? 'retry' : 'info');
       const icon = isErr && rawIcon === 'warn' ? 'danger' : rawIcon;
-      input = { tone, icon, ...input } as EventInput;
+      if (def?.displayKey) {
+        const labelKey = def.displayKey;
+        const labelVars = pickNoteVars(labelKey, rec.labelVars as Record<string, string> | undefined);
+        const labelSubs = pickNoteVars(labelKey, rec.labelSubs as Record<string, unknown> | undefined);
+        const cleaned = { ...input } as Record<string, unknown>;
+        delete cleaned.labelVars;
+        delete cleaned.labelSubs;
+        input = { tone, icon, ...cleaned, labelKey, ...(labelVars ? { labelVars } : {}), ...(labelSubs ? { labelSubs } : {}) } as EventInput;
+      } else {
+        input = { tone, icon, ...input } as EventInput;
+      }
     } else {
       input = { ...noteItem(input), ...input } as EventInput;
     }
@@ -1444,8 +1456,16 @@ function withCurrentNote(ev: ChatEvent): ChatEvent {
       const tone = rec.tone ?? (isErr ? 'danger' : def.tone);
       const rawIcon = rec.icon ?? def.icon;
       const icon = isErr && rawIcon === 'warn' ? 'danger' : rawIcon;
-      if (rec.tone === tone && rec.icon === icon) return ev;
-      return { ...rec, tone, icon } as unknown as ChatEvent;
+      const labelKey = def.displayKey ?? rec.labelKey;
+      const labelVars = def.displayKey ? pickNoteVars(labelKey, rec.labelVars as Record<string, string> | undefined) : rec.labelVars;
+      const labelSubs = def.displayKey ? pickNoteVars(labelKey, rec.labelSubs as Record<string, unknown> | undefined) : rec.labelSubs;
+      if (rec.labelKey === labelKey && sameJson(rec.labelVars, labelVars) && sameJson(rec.labelSubs, labelSubs) && rec.tone === tone && rec.icon === icon) return ev;
+      const out: Record<string, unknown> = { ...rec, labelKey, tone, icon };
+      if (labelVars === undefined) delete out.labelVars;
+      else out.labelVars = labelVars;
+      if (labelSubs === undefined) delete out.labelSubs;
+      else out.labelSubs = labelSubs;
+      return out as unknown as ChatEvent;
     }
   }
   const text = (ev as { text?: string }).text ?? '';

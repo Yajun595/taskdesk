@@ -572,12 +572,17 @@ const sentCommands = new Map<string, unknown>();
 /** Whether a new or changed event is a row the chat leaves out (shared/items/hiddenrows.ts), as the event lists do.
  *  Only Taskdesk's own messages need the event before them, so only those read the chat. */
 function liveHidden(taskId: string | undefined, ev: ItemEvent): boolean {
-  if (ev.kind === 'status' || ev.kind === 'error') return hiddenRow(ev);
-  if (ev.kind !== 'user' || ev.by !== 'system' || !taskId) return false;
+  const t = taskId ? getTask(taskId) : undefined;
+  const opts = { limitLogin: t?.pending === 'limit' && t.status === 'input' && !!t.limitLogin };
+  if (ev.kind === 'error') return hiddenRow(ev, null, opts);
+  if (ev.kind === 'assistant') return hiddenRow(ev, null, opts);
+  if (ev.kind !== 'status' && (ev.kind !== 'user' || ev.by !== 'system')) return false;
+  if (hiddenRow(ev, null, opts)) return true;
+  if (!taskId) return false;
   const list = getEvents(taskId);
   let i = list.length - 1;
   while (i >= 0 && list[i].id !== ev.id) i--;
-  return i > 0 && hiddenRow(ev, list[i - 1]);
+  return i > 0 && hiddenRow(ev, list[i - 1], opts);
 }
 function liveTask(msg: unknown): unknown {
   const m = msg as { type?: string; id?: string; taskId?: string; task?: { id: string; commands?: unknown[] }; event?: ItemEvent };

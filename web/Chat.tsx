@@ -39,7 +39,7 @@ import { Button as UiButton } from "./components/ui/button.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./components/ui/collapsible.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./components/ui/dropdown-menu.tsx";
 import { Checkbox } from "./components/ui/checkbox.tsx";
-import { Textarea } from "./components/ui/textarea.tsx";
+import { ChatComposer } from "./ChatComposer.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { record } from "./undo.ts";
 import { isServerMode } from "./mode.ts";
@@ -1739,6 +1739,7 @@ export function Chat(props: {
     () => providerOf(task.provider, providers)?.name ?? (task.provider || "Claude"),
     [providers, task.provider],
   );
+  const liveQueue = task.liveMessages ?? providerOf(task.provider, providers)?.caps?.liveMessages ?? (!task.provider || task.provider === "claude");
   const [draft, setDraft] = useState(() => {
     try {
       return localStorage.getItem(`draft:${task.id}`) ?? "";
@@ -2810,9 +2811,20 @@ export function Chat(props: {
           </div>
         )}
         {ev.queued && !ev.sendingNow && !sendingNow.has(ev.id) && live && (isMine(task) || !isMultiplayer() || ev.person === myId()) && (
-          <Button variant="ghost" size="sm" className="queued-send" onClick={() => stable.sendNow(ev.id)} tip={tr("Queued: the agent reads it at its next step. Send now stops its current step and sends this at once")}>
-            {tr("Send now")}
-          </Button>
+          <div className="queued-bar">
+            <span className="queued-note">{liveQueue ? tr("Reads this at the next step.") : tr("Starts when this turn ends.")}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="queued-send"
+              onClick={() => stable.sendNow(ev.id)}
+              tip={liveQueue
+                ? tr("Reads this at the next step. Send now stops its current step and sends this at once")
+                : tr("Starts when this turn ends. Send now stops its current step and sends this at once")}
+            >
+              {tr("Send now")}
+            </Button>
+          </div>
         )}
         {!ev.queued && (
         <div className="msg-toolbar">
@@ -3236,7 +3248,7 @@ export function Chat(props: {
                 {task.limitNoModel
                   ? tr("No AI model is connected yet. Connect one, then reply to go on.")
                   : task.limitLogin
-                  ? tr("The Claude login expired. Sign in again (or switch the account), then reply to go on.")
+                  ? tr("Claude login expired.")
                   : task.limitRemoved
                   ? tr("{provider} was removed. Pick another model to go on.", { provider: task.limitRemoved })
                   : task.limitFailed
@@ -3294,132 +3306,138 @@ export function Chat(props: {
         {composing && strip}
         {composing && (
           // Its state as classes, not `:has()` in the CSS (the box changes on every key; styles.css).
-          <div className={`composer${voice.recording || hold.phase === "dictating" ? " voicing" : ""}${canSend || dictation.working ? " can-send" : ""}`}>
-            {quote && (
-              <QuoteBlock
-                quote={quote}
-                source={quotable.find((e) => e.id === quote.id)?.text}
-                onClick={() => scrollToEvent(quote.id) || flashNote(tr("That message is no longer in this chat"))}
-                onRemove={() => {
-                  setQuote(null);
-                  composerRef.current?.focus();
-                }}
-              />
-            )}
-            {slashItems && <SlashMenu items={slashItems} selected={slashSel} onPick={pickSlash} onHover={setSlashSel} />}
-            {folderPick && (
-              <FolderRefPicker
-                base={task.cwd}
-                onPick={pickFolder}
-                onClose={() => {
-                  setFolderPick(null);
-                  requestAnimationFrame(() => composerRef.current?.focus());
-                }}
-              />
-            )}
-            <Textarea
-              bare
-              ref={composerRef}
-              className={[liveText && !draft ? "has-live" : "", hold.phase === "dictating" ? "dictating" : "", hold.phase === "polishing" ? "polishing" : ""].filter(Boolean).join(" ") || undefined}
-              // On a phone the box is always there: no keyboard until it is tapped.
-              autoFocus={!props.onBack}
-              // A reopened draft continues at its end, not before the old text.
-              onFocus={(e) => {
-                const n = e.currentTarget.value.length;
-                e.currentTarget.setSelectionRange(n, n);
-              }}
-              onPaste={files.onPaste}
-              value={draft}
-              placeholder={
-                task.status === "archived"
-                  ? tr("Reply to reopen this chat")
-                  : focused
-                    ? wantsText(focused)
-                      ? focused.input?.placeholder || tr("Your answer…")
-                      : tr("Your answer…")
-                    : dock?.done
-                      ? tr("Reply to keep going…")
-                      : task.busy
-                        ? tr("Message the agent while it works")
-                        : tr("Reply")
+          <ChatComposer
+            className={`${voice.recording || hold.phase === "dictating" ? "voicing " : ""}${canSend || dictation.working ? "can-send" : ""}`.trim()}
+            textareaRef={composerRef}
+            textareaClassName={[liveText && !draft ? "has-live" : "", hold.phase === "dictating" ? "dictating" : "", hold.phase === "polishing" ? "polishing" : ""].filter(Boolean).join(" ") || undefined}
+            autoFocus={!props.onBack}
+            onFocus={(e) => {
+              const n = e.currentTarget.value.length;
+              e.currentTarget.setSelectionRange(n, n);
+            }}
+            onPaste={files.onPaste}
+            value={draft}
+            placeholder={
+              task.status === "archived"
+                ? tr("Reply to reopen this chat")
+                : focused
+                  ? wantsText(focused)
+                    ? focused.input?.placeholder || tr("Your answer…")
+                    : tr("Your answer…")
+                  : dock?.done
+                    ? tr("Reply to keep going…")
+                    : task.busy
+                      ? tr("Message the agent while it works")
+                      : tr("Reply")
+            }
+            rows={Math.min(10, Math.max(1, draft.split("\n").length))}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              // "@" at the start of a word opens the folder picker (folderrefs.ts).
+              const ne = e.nativeEvent as InputEvent;
+              const at = ne.inputType === "insertText" && ne.data === "@" ? atTrigger(e.target.value, e.target.selectionStart) : -1;
+              if (at >= 0) setFolderPick({ from: at, to: at + 1 });
+            }}
+            onKeyDown={(e) => {
+              // A quote (quote.ts): ⌥↑ / ⌥↓ quote an older / newer message (esc drops it: DROP_QUOTE).
+              if (e.altKey && !e.metaKey && !e.ctrlKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+                e.preventDefault();
+                moveQuote(e.key === "ArrowUp" ? -1 : 1);
+                return;
               }
-              rows={Math.min(10, Math.max(1, draft.split("\n").length))}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                // "@" at the start of a word opens the folder picker (folderrefs.ts).
-                const ne = e.nativeEvent as InputEvent;
-                const at = ne.inputType === "insertText" && ne.data === "@" ? atTrigger(e.target.value, e.target.selectionStart) : -1;
-                if (at >= 0) setFolderPick({ from: at, to: at + 1 });
-              }}
-              onKeyDown={(e) => {
-                // A quote (quote.ts): ⌥↑ / ⌥↓ quote an older / newer message (esc drops it: DROP_QUOTE).
-                if (e.altKey && !e.metaKey && !e.ctrlKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+              if (slashItems && !e.altKey && !e.metaKey && !e.ctrlKey && !e.nativeEvent.isComposing) {
+                const n = slashItems.length;
+                if (e.key === "Escape") {
                   e.preventDefault();
-                  moveQuote(e.key === "ArrowUp" ? -1 : 1);
+                  e.stopPropagation();
+                  setSlashOff(draft);
                   return;
                 }
-                if (slashItems && !e.altKey && !e.metaKey && !e.ctrlKey && !e.nativeEvent.isComposing) {
-                  const n = slashItems.length;
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setSlashOff(draft);
-                    return;
-                  }
-                  if (n && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-                    e.preventDefault();
-                    setSlashSel((i) => (i + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
-                    return;
-                  }
-                  if (n && e.key === "Tab" && !e.shiftKey) {
-                    e.preventDefault();
-                    setDraft(`/${slashItems[Math.min(slashSel, n - 1)].name} `);
-                    return;
-                  }
-                  if (n && e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    pickSlash(slashItems[Math.min(slashSel, n - 1)]);
-                    return;
-                  }
-                }
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey &&
-                  !e.nativeEvent.isComposing
-                ) {
+                if (n && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
                   e.preventDefault();
-                  void send();
+                  setSlashSel((i) => (i + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+                  return;
                 }
-              }}
-            />
-            <VoiceLive text={liveText} onFocus={() => composerRef.current?.focus()} />
-            <RefChips
-              target={composerRef}
-              text={draft}
-              images={files.previews}
-              picks={files.pickNames}
-              onMove={(text, caret) => {
-                setDraft(text);
-                requestAnimationFrame(() => {
-                  composerRef.current?.focus();
-                  composerRef.current?.setSelectionRange(caret, caret);
-                });
-              }}
-            />
-            {/* Attached images sit under the text (the chips in the text name them). */}
-            {files.chips}
-            <VoiceError voice={voice} />
-            <div className="composer-bar">
-              <span className="composer-meta">
+                if (n && e.key === "Tab" && !e.shiftKey) {
+                  e.preventDefault();
+                  setDraft(`/${slashItems[Math.min(slashSel, n - 1)].name} `);
+                  return;
+                }
+                if (n && e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  pickSlash(slashItems[Math.min(slashSel, n - 1)]);
+                  return;
+                }
+              }
+              if (
+                e.key === "Enter" &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
+                e.preventDefault();
+                void send();
+              }
+            }}
+            top={
+              <>
+                {quote && (
+                  <QuoteBlock
+                    quote={quote}
+                    source={quotable.find((e) => e.id === quote.id)?.text}
+                    onClick={() => scrollToEvent(quote.id) || flashNote(tr("That message is no longer in this chat"))}
+                    onRemove={() => {
+                      setQuote(null);
+                      composerRef.current?.focus();
+                    }}
+                  />
+                )}
+                {slashItems && <SlashMenu items={slashItems} selected={slashSel} onPick={pickSlash} onHover={setSlashSel} />}
+                {folderPick && (
+                  <FolderRefPicker
+                    base={task.cwd}
+                    onPick={pickFolder}
+                    onClose={() => {
+                      setFolderPick(null);
+                      requestAnimationFrame(() => composerRef.current?.focus());
+                    }}
+                  />
+                )}
+              </>
+            }
+            afterText={
+              <>
+                <VoiceLive text={liveText} onFocus={() => composerRef.current?.focus()} />
+                <RefChips
+                  target={composerRef}
+                  text={draft}
+                  images={files.previews}
+                  picks={files.pickNames}
+                  onMove={(text, caret) => {
+                    setDraft(text);
+                    requestAnimationFrame(() => {
+                      composerRef.current?.focus();
+                      composerRef.current?.setSelectionRange(caret, caret);
+                    });
+                  }}
+                />
+                {/* Attached images sit under the text (the chips in the text name them). */}
+                {files.chips}
+                <VoiceError voice={voice} />
+              </>
+            }
+            left={
+              <>
                 <IconButton size="sm" onClick={files.pick} tip={tr("Attach files · or drop or paste them")} label={tr("Attach files")}>
                   <I.clip />
                 </IconButton>
                 <Camera add={files.add} />
-                {/* The model and its reasoning, in the reply box (T3 Code's composer control). */}
+                {/* The model and its reasoning, in the reply box. */}
                 <ModelTrigger task={task} align="start" />
                 {task.chrome && <span className="chip tiny">Chrome</span>}
-              </span>
-              <span className="composer-btns">
+              </>
+            }
+            right={
+              <>
                 {/* Dictation as one pill next to the send button: recording (× · time · wave · ✓), then
                     "Transcribing…" until the text is in the box; ↵ meanwhile sends it once it is ready. */}
                 {voice.recording ? <VoiceBar voice={voice} /> : hold.phase === "dictating" ? <HoldBar started={hold.started} levels={hold.levels} /> : hold.phase === "polishing" ? (
@@ -3446,9 +3464,9 @@ export function Chat(props: {
                     <I.arrowUp />
                   </IconButton>
                 )}
-              </span>
-            </div>
-          </div>
+              </>
+            }
+          />
         )}
         {/* The file input stays mounted open or closed, so a pick from the closed box still lands. */}
         {files.picker}

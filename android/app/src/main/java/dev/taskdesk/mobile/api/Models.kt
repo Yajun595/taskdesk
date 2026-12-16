@@ -68,6 +68,7 @@ data class TaskItem(
     val approval: String? = null,
     /** Pending "limit" because Claude rejected the login (else a usage limit): the chat's row says "Sign in again". */
     val limitLogin: Boolean? = null,
+    val liveMessages: Boolean? = null,
     val limitNoModel: Boolean? = null,
     /** The limit wait follows a failed turn: the name of the provider that could not finish it, for the banner. */
     val limitFailed: String? = null,

@@ -209,15 +209,15 @@
     "by": "system"
    },
    "item": {
-    "labelKey": "The {engine} process stopped unexpectedly. Check where you stopped and continue.",
+    "labelKey": "{engine} restarted.",
     "labelVars": {
      "engine": "Claude Code"
     },
     "icon": "retry",
     "tone": "retry"
    },
-   "en": "The Claude Code process stopped unexpectedly. Check where you stopped and continue.",
-   "de": "Der Claude Code-Prozess hat unerwartet angehalten. Prüfe, wo du aufgehört hast, und mach weiter."
+   "en": "Claude Code restarted.",
+   "de": "Claude Code neu gestartet."
   },
   {
    "name": "Taskdesk's long prompt: no key, info",
@@ -259,12 +259,12 @@
     "by": "system"
    },
    "item": {
-    "labelKey": "The Taskdesk service restarted while you were working. Check where you stopped and continue.",
+    "labelKey": "Service restarted.",
     "icon": "retry",
     "tone": "retry"
    },
-   "en": "The Taskdesk service restarted while you were working. Check where you stopped and continue.",
-   "de": "Der Taskdesk-Dienst wurde neu gestartet, während du gearbeitet hast. Prüfe, wo du aufgehört hast, und mach weiter."
+   "en": "Service restarted.",
+   "de": "Dienst neu gestartet."
   },
   {
    "name": "a refused tool",

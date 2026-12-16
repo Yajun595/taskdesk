@@ -7,6 +7,10 @@
 .queued-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; opacity: 0; transition: opacity 120ms; }
 .msg-row.queued:hover .queued-tools, .queued-tools:focus-within { opacity: 1; }
 @media (hover: none) { .queued-tools { opacity: 1; } }
+/* Queued row footer: when the engine reads it + "Send now". */
+.queued-bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+.msg-row.user.other > .queued-bar { justify-content: flex-start; }
+.queued-note { font-size: var(--fs-xs); color: var(--ink-muted); }
 /* "Send now" under the queued bubble: quiet text, darker on hover. */
-.queued-send { font: inherit; font-size: var(--fs-xs); color: var(--ink-muted); background: none; border: 0; padding: 4px 6px; margin-top: 2px; border-radius: 6px; cursor: pointer; }
+.queued-send { font: inherit; font-size: var(--fs-xs); color: var(--ink-muted); background: none; border: 0; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
 .queued-send:hover { color: var(--ink); background: var(--surface-hover); }

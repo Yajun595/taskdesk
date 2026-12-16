@@ -734,6 +734,7 @@ fun ChatScreen(
             if (e.kind == "user" && e.queued == true && task != null && !archived && !e.id.startsWith("local-")) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 QueuedBar(
                     sendingNow = e.id in sendingNow,
+                    liveQueue = task.liveMessages ?: (task.provider == null || task.provider == "claude"),
                     enabled = !offline,
                     onSendNow = {
                         sendingNow = sendingNow + e.id

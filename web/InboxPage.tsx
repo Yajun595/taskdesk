@@ -16,6 +16,7 @@ import { InboxListSkeleton } from "./skeletons.tsx";
 import { Button as UiButton } from "./components/ui/button.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Textarea } from "./components/ui/textarea.tsx";
+import { ChatComposer } from "./ChatComposer.tsx";
 import { Label } from "./components/ui/label.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./components/ui/collapsible.tsx";
 import { ago, Md } from "./md.tsx";
@@ -2327,35 +2328,27 @@ export function InboxNoSession({ id, data, flash }: { id: string; data: InboxSta
           </div>
         </div>
       </div>
-      <div className="chat-foot">
-        <div className="chat-foot-main">
-          <div className={`composer${draft.trim() ? " can-send" : ""}`}>
-            <Textarea
-              bare
-              ref={box}
-              value={draft}
-              disabled={sent !== null || !t}
-              placeholder={tr("Ask about this conversation…")}
-              rows={Math.min(10, Math.max(1, draft.split("\n").length))}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-            />
-            <div className="composer-bar">
-              <span className="composer-meta" />
-              <span className="composer-btns">
-                <IconButton className="send" disabled={!draft.trim() || sent !== null || !t} onClick={send} tip={tr("Send · ↵ (⇧↵ new line)")} label={tr("Send")}>
-                  <I.arrowUp />
-                </IconButton>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ChatComposer
+        framed
+        className={draft.trim() ? "can-send" : undefined}
+        textareaRef={box}
+        value={draft}
+        disabled={sent !== null || !t}
+        placeholder={tr("Ask about this conversation…")}
+        rows={Math.min(10, Math.max(1, draft.split("\n").length))}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            send();
+          }
+        }}
+        right={
+          <IconButton className="send" disabled={!draft.trim() || sent !== null || !t} onClick={send} tip={tr("Send · ↵ (⇧↵ new line)")} label={tr("Send")}>
+            <I.arrowUp />
+          </IconButton>
+        }
+      />
     </div>
   );
 }

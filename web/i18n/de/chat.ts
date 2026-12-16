@@ -193,6 +193,12 @@ export const DE_CHAT: Record<string, string> = {
   '{n} replies': '{n} Antworten',
   'Shown now; it reaches the server in the background': 'Wird schon angezeigt; erreicht den Server im Hintergrund',
   'Sending': 'Wird gesendet',
+  'Reads this at the next step.': 'Liest das im nächsten Schritt.',
+  'Starts when this turn ends.': 'Startet nach diesem Durchgang.',
+  'Reads this at the next step. Send now stops its current step and sends this at once':
+    'Liest das im nächsten Schritt. „Jetzt senden“ stoppt den aktuellen Schritt und sendet es sofort',
+  'Starts when this turn ends. Send now stops its current step and sends this at once':
+    'Startet nach diesem Durchgang. „Jetzt senden“ stoppt den aktuellen Schritt und sendet es sofort',
   'Queued: the agent reads it at its next step. Send now stops its current step and sends this at once':
     'In der Warteschlange: der Agent liest es beim nächsten Schritt. „Jetzt senden“ stoppt seinen aktuellen Schritt und sendet es sofort',
   'Send now': 'Jetzt senden',
@@ -237,6 +243,7 @@ export const DE_CHAT: Record<string, string> = {
   'More actions': 'Weitere Aktionen',
 
   // Usage limit banner
+  'Claude login expired.': 'Die Claude-Anmeldung ist abgelaufen.',
   'The Claude login expired. Sign in again (or switch the account), then reply to go on.':
     'Die Claude-Anmeldung ist abgelaufen. Melde dich wieder an (oder wechsle das Konto) und antworte dann, um weiterzumachen.',
   'Usage limit reached on all resetting providers. Continue with a credit-based provider or switch account.':

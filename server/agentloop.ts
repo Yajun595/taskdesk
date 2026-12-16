@@ -71,6 +71,8 @@ export type LoopOptions = LoopHooks & {
   /** Before each tool call (`tool`: the name Claude Code would see, Bash or mcp__server__tool): `block` refuses it with
    *  that text, `input` runs it with other arguments (loophooks.ts: the person's PreToolUse hooks, Bot levels). */
   guard?: (tool: string, input: Record<string, unknown>) => Promise<{ block?: string; input?: Record<string, unknown> } | null>;
+  /** Pull queued person messages waiting in the inbox between tool batches (or before ending a turn). */
+  takeMessages?: () => string[];
   fetch?: typeof fetch;
 };
 
@@ -665,7 +667,21 @@ export async function runLoop(o: LoopOptions, message: string, sessionId: string
       lastText = text;
       o.onText?.(text);
     }
-    if (!toolCalls.length) return { lastText, steps: step + 1, stopped: 'end', sessionId: s.id };
+    const appendIncoming = () => {
+      if (o.signal?.aborted) return false;
+      const incoming = o.takeMessages?.() ?? [];
+      if (!incoming.length) return false;
+      for (const msg of incoming) {
+        s.messages.push({ role: 'user', content: msg });
+        used += Math.ceil(msg.length / 4);
+      }
+      save();
+      return true;
+    };
+    if (!toolCalls.length) {
+      if (appendIncoming()) continue;
+      return { lastText, steps: step + 1, stopped: 'end', sessionId: s.id };
+    }
     for (const c of toolCalls) {
       let args: Record<string, unknown> = {};
       let result: ToolResult;
@@ -693,6 +709,7 @@ export async function runLoop(o: LoopOptions, message: string, sessionId: string
       used += Math.ceil(Math.min(result.text.length, OUT_MAX) / 4);
       save();
     }
+    appendIncoming();
   }
   return { lastText, steps: max, stopped: 'max_steps', sessionId: s.id };
 }

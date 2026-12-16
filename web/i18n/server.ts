@@ -96,8 +96,8 @@ export function serverTextIn(lang: Lang, s: string): string {
  *  a var as it came. Null when the table does not know the text (an agent's own words, an error message). */
 export function serverPart(s: string, depth = 0): { key: string; vars?: Record<string, string>; subs?: Record<string, { key: string; vars?: Record<string, string>; subs?: Record<string, unknown> }> } | null {
   if (!s || s.length > 4000) return null;
-  if (Object.hasOwn(DE_SERVER, s)) return { key: s };
-  if (depth > 0 && Object.hasOwn(DE, s)) return { key: s };
+  if (!s.includes('##') && Object.hasOwn(DE_SERVER, s)) return { key: s };
+  if (depth > 0 && !s.includes('##') && Object.hasOwn(DE, s)) return { key: s };
   if (depth > 3) return null;
   for (const tpl of allTemplates()) {
     const m = tpl.re.exec(s);

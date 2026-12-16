@@ -152,6 +152,7 @@ export type Task = {
   limitResetsAt?: number | null;
   /** The wait is for a Claude login that expired: sign in again, not a usage limit. */
   limitLogin?: boolean | null;
+  liveMessages?: boolean;
   /** The wait is for a model: none was ever connected (server/loginfail.ts). */
   limitNoModel?: boolean | null;
   /** The wait is for another provider's sign-in: signed out, not out of quota. */

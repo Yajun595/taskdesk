@@ -148,17 +148,18 @@ fun BotTiles(b: BotStats, onOpen: () -> Unit) {
     }
 }
 
-/** Under a queued message (the agent has not read it yet): Send now (stop the turn and send it) and Cancel. */
+/** Under a queued message (the agent has not read it yet): when the engine reads it, Send now (stop the turn and send it) and Cancel. */
 @Composable
-fun QueuedBar(sendingNow: Boolean, enabled: Boolean, onSendNow: () -> Unit, onCancel: () -> Unit) {
+fun QueuedBar(sendingNow: Boolean, liveQueue: Boolean = true, enabled: Boolean, onSendNow: () -> Unit, onCancel: () -> Unit) {
     val p = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            tr("Queued"), style = MaterialTheme.typography.labelSmall, color = p.inkMuted,
-            modifier = Modifier.background(p.surfaceStrong, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),
-        )
         if (sendingNow) ShimmerText(tr("Sending now…"), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelSmall)
         else {
+            Text(
+                tr(if (liveQueue) "Reads this at the next step." else "Starts when this turn ends."),
+                style = MaterialTheme.typography.labelSmall,
+                color = p.inkMuted,
+            )
             TextButton(onClick = onSendNow, enabled = enabled) { Text(tr("Send now"), style = MaterialTheme.typography.labelMedium) }
             TextButton(onClick = onCancel, enabled = enabled) { Text(tr("Cancel"), style = MaterialTheme.typography.labelMedium) }
         }

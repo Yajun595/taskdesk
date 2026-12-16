@@ -47,3 +47,25 @@ test('withItems (every served list, web and phones) leaves the hidden rows out',
   assert.deepEqual(served.map((e) => e.id), ['a', 'b']);
   assert.ok(served.every((e) => 'item' in e));
 });
+
+test('login-expired status and raw auth error echo are hidden when the login banner shows', () => {
+  const auth = { id: 'a1', at: 1000, kind: 'assistant', text: 'Failed to authenticate: OAuth session expired.' };
+  const st = { id: 's1', at: 1001, kind: 'status', text: 'The Claude login expired and could not renew itself. Switch the account or provider (⇧A) to go on.' };
+  const q = { id: 'q1', at: 1002, kind: 'user', by: 'person', queued: true, text: 'Ship it.' };
+  assert.deepEqual(shownRows([auth, st, q], { limitLogin: true }).map((e) => e.id), ['q1']);
+  // Without limitLogin active (e.g. a past login issue after recovery), the status stays while the raw auth echo right before it is still dropped.
+  assert.deepEqual(shownRows([auth, st, q], { limitLogin: false }).map((e) => e.id), ['s1', 'q1']);
+  // An assistant message unrelated to authentication stays even when limitLogin is active.
+  const ok = { id: 'a2', at: 999, kind: 'assistant', text: 'All checks passed.' };
+  assert.deepEqual(shownRows([ok, auth, st, q], { limitLogin: true }).map((e) => e.id), ['a2', 'q1']);
+});
+
+test('consecutive duplicate system/status notes collapse into one row', () => {
+  const inbox1 = { id: 'i1', at: 100, kind: 'user', by: 'system', text: '[Taskdesk Inbox: new automatic message in thread t1] Sort it.' };
+  const inbox2 = { id: 'i2', at: 101, kind: 'user', by: 'system', text: '[Taskdesk Inbox: new automatic message in thread t1] Sort it.' };
+  const s1 = { id: 's1', at: 200, kind: 'status', text: 'Waiting for room.' };
+  const s2 = { id: 's2', at: 201, kind: 'status', text: 'Waiting for room.' };
+  const p1 = { id: 'p1', at: 300, kind: 'user', by: 'person', text: 'Continue.' };
+  const p2 = { id: 'p2', at: 301, kind: 'user', by: 'person', text: 'Continue.' };
+  assert.deepEqual(shownRows([inbox1, inbox2, s1, s2, p1, p2]).map((e) => e.id), ['i1', 's1', 'p1', 'p2']);
+});

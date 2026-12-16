@@ -27,7 +27,7 @@ import { PickPopover, RepeatPicker } from './Repeat.tsx';
 import { useT } from './i18n.ts';
 import { Notice, Empty, Chip, Button, IconButton, Kbd, SkeletonRows } from "./ui.tsx";
 import { Input } from "./components/ui/input.tsx";
-import { Textarea } from "./components/ui/textarea.tsx";
+import { ChatComposer } from "./ChatComposer.tsx";
 import { chipClass } from "./ui/classes.ts";
 
 const NEW_FILES = keptKey('new');
@@ -603,59 +603,68 @@ export function NewSession({ onCancel, onStart, waiting, voiceOutbox = [], disca
             </div>
           )}
           <div className="new-inner ns-bottom">
-            <div ref={composerRef} className={`composer big ${incognito ? 'incognito' : ''}${voice.recording ? ' voicing' : ''}`}>
-              {files.chips}
-              {files.picker}
-              {folderPick && (
-                <FolderRefPicker
-                  base={cwd === AUTO_FOLDER ? '' : cwd}
-                  onPick={insertFolderRef}
-                  onClose={() => {
-                    setFolderPick(null);
-                    requestAnimationFrame(() => textRef.current?.focus());
-                  }}
-                />
-              )}
-              <Textarea
-                bare
-                ref={textRef}
-                className={liveText && !prompt ? 'has-live' : undefined}
-                onPaste={files.onPaste}
-                autoFocus
-                value={prompt}
-                rows={Math.min(14, Math.max(3, prompt.split('\n').length + 1))}
-                placeholder={tr('Describe what to do')}
-                onChange={(e) => {
-                  setPrompt(e.target.value);
-                  // "@" at the start of a word opens the folder picker (folderrefs.ts), as in the reply box.
-                  const ne = e.nativeEvent as InputEvent;
-                  const at = ne.inputType === 'insertText' && ne.data === '@' ? atTrigger(e.target.value, e.target.selectionStart) : -1;
-                  if (at >= 0) setFolderPick({ from: at, to: at + 1 });
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    void submit();
-                  }
-                }}
-              />
-              <VoiceLive text={liveText} onFocus={() => textRef.current?.focus()} />
-              <RefChips
-                target={textRef}
-                text={prompt}
-                images={files.previews}
-                picks={files.pickNames}
-                onMove={(text, caret) => {
-                  setPrompt(text);
-                  requestAnimationFrame(() => {
-                    textRef.current?.focus();
-                    textRef.current?.setSelectionRange(caret, caret);
-                  });
-                }}
-              />
-              <VoiceError voice={voice} />
-              <div className="composer-bar">
-                <span className="bar-left">
+            <ChatComposer
+              composerRef={composerRef}
+              className={`big ${incognito ? 'incognito' : ''}${voice.recording ? ' voicing' : ''}`.trim()}
+              textareaRef={textRef}
+              textareaClassName={liveText && !prompt ? 'has-live' : undefined}
+              onPaste={files.onPaste}
+              autoFocus
+              value={prompt}
+              rows={Math.min(14, Math.max(3, prompt.split('\n').length + 1))}
+              placeholder={tr('Describe what to do')}
+              onChange={(e) => {
+                setPrompt(e.target.value);
+                // "@" at the start of a word opens the folder picker (folderrefs.ts), as in the reply box.
+                const ne = e.nativeEvent as InputEvent;
+                const at = ne.inputType === 'insertText' && ne.data === '@' ? atTrigger(e.target.value, e.target.selectionStart) : -1;
+                if (at >= 0) setFolderPick({ from: at, to: at + 1 });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void submit();
+                }
+              }}
+              top={
+                <>
+                  {files.chips}
+                  {files.picker}
+                  {folderPick && (
+                    <FolderRefPicker
+                      base={cwd === AUTO_FOLDER ? '' : cwd}
+                      onPick={insertFolderRef}
+                      onClose={() => {
+                        setFolderPick(null);
+                        requestAnimationFrame(() => textRef.current?.focus());
+                      }}
+                    />
+                  )}
+                </>
+              }
+              afterText={
+                <>
+                  <VoiceLive text={liveText} onFocus={() => textRef.current?.focus()} />
+                  <RefChips
+                    target={textRef}
+                    text={prompt}
+                    images={files.previews}
+                    picks={files.pickNames}
+                    onMove={(text, caret) => {
+                      setPrompt(text);
+                      requestAnimationFrame(() => {
+                        textRef.current?.focus();
+                        textRef.current?.setSelectionRange(caret, caret);
+                      });
+                    }}
+                  />
+                  <VoiceError voice={voice} />
+                </>
+              }
+              leftClassName="bar-left"
+              rightClassName="bar-right"
+              left={
+                <>
                   <IconButton size="sm" onClick={files.pick} tip={tr('Attach files (or drop or paste them)')} label={tr('Attach files')}>
                     <I.clip />
                   </IconButton>
@@ -696,8 +705,10 @@ export function NewSession({ onCancel, onStart, waiting, voiceOutbox = [], disca
                     </span>
                   )}
                   {info && !info.exists && !incognito && <span className="pill flat bad">{tr('Folder not found')}</span>}
-                </span>
-                <span className="bar-right">
+                </>
+              }
+              right={
+                <>
                   {!incognito && developer && places && places.length > 1 && (
                     <PickPopover
                       below
@@ -772,9 +783,9 @@ export function NewSession({ onCancel, onStart, waiting, voiceOutbox = [], disca
                       <I.arrowUp />
                     </Button>
                   )}
-                </span>
-              </div>
-            </div>
+                </>
+              }
+            />
             {error && <Notice tone="danger" inline className="new-error">{error}</Notice>}
             {nextDraft && (
               <Notice tone="info" inline className="new-error">
